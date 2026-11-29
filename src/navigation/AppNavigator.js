@@ -23,6 +23,7 @@ import AddLessonScreen from '../screens/AddLessonScreen';
 import CreateQuizScreen from '../screens/CreateQuizScreen';
 import DiscussionScreen from '../screens/DiscussionScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
+import PhrasebookScreen from '../screens/PhrasebookScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 
 const Stack = createNativeStackNavigator();
@@ -81,6 +82,7 @@ export default function AppNavigator() {
             <Stack.Screen name="AddLesson" component={AddLessonScreen} options={{ title: 'Tambah Materi' }} />
             <Stack.Screen name="CreateQuiz" component={CreateQuizScreen} options={{ title: 'Buat Kuis' }} />
             <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit Profil' }} />
+            <Stack.Screen name="Phrasebook" component={PhrasebookScreen} options={({ route }) => ({ title: route.params.name })} />
           </>
         ) : (
           <>
