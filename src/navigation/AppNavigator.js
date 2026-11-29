@@ -51,6 +51,9 @@ function Tabs() {
       initialRouteName="Beranda"
       screenOptions={({ route, navigation }) => ({
         ...headerStyle,
+        // Judul header semua tab sama: nama aplikasi, di sebelah logo.
+        headerTitle: 'Edvanta',
+        headerTitleAlign: 'left',
         // Logo di kiri atas tiap tab: mengetuknya kembali ke Beranda.
         headerLeft: () => <LogoButton style={{ marginLeft: 16 }} onPress={() => navigation.navigate('Beranda')} />,
         tabBarActiveTintColor: colors.primary,
