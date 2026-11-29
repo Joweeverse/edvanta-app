@@ -76,7 +76,7 @@ export async function register({ name, email, password, passwordConfirm, role = 
 }
 
 export async function getClasses(token, page = 1) {
-  const d = await request(`${API_URL}/classes?page=${page}&perPage=30&sort=-created`, {
+  const d = await request(`${API_URL}/classes?page=${page}&perPage=30&sort=-created&expand=mentor`, {
     headers: authHeader(token),
   });
   return d.items || [];

@@ -1,21 +1,31 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, TextInput, View, RefreshControl } from 'react-native';
+import { FlatList, TextInput, View, RefreshControl, ScrollView, TouchableOpacity, Text } from 'react-native';
 import { Loading, ErrorState, EmptyState, ClassCard, colors } from '../components/ui';
 import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import { useFavorit } from '../context/FavoritContext';
 import * as Api from '../services/ApiService';
+import { categoriesOf, filterClasses } from '../utils/directory';
+
+function Chip({ label, active, onPress }) {
+  return (
+    <TouchableOpacity onPress={onPress} accessibilityRole="button"
+      style={{ paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1,
+        borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primary : colors.card }}>
+      <Text style={{ color: active ? '#fff' : colors.text, fontWeight: '600' }}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
 
 export default function ClassListScreen({ navigation }) {
   const { session } = useAuth();
   const { isFavorit, toggle } = useFavorit();
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState(null); // null = Semua
   const { loading, error, data, reload } = useAsync(() => Api.getClasses(session.token), [session.token]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (data || []).filter((c) => !q || `${c.title} ${c.category || ''}`.toLowerCase().includes(q));
-  }, [data, query]);
+  const categories = useMemo(() => categoriesOf(data), [data]);
+  const filtered = useMemo(() => filterClasses(data, { query, category }), [data, query, category]);
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
@@ -25,12 +35,20 @@ export default function ClassListScreen({ navigation }) {
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Cari kelas atau kategori"
+        placeholder="Cari kelas, kategori, atau mentor"
         placeholderTextColor={colors.muted}
-        style={{ margin: 16, marginBottom: 0, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text }}
+        style={{ margin: 16, marginBottom: 10, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text }}
       />
+      <View style={{ height: 44 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
+          <Chip label="Semua" active={category === null} onPress={() => setCategory(null)} />
+          {categories.map((c) => (
+            <Chip key={c} label={c} active={category && category.toLowerCase() === c.toLowerCase()} onPress={() => setCategory(c)} />
+          ))}
+        </ScrollView>
+      </View>
       {filtered.length === 0 ? (
-        <EmptyState message={query ? 'Tidak ada kelas yang cocok.' : 'Belum ada kelas tersedia.'} />
+        <EmptyState message={query || category ? 'Tidak ada kelas yang cocok.' : 'Belum ada kelas tersedia.'} />
       ) : (
         <FlatList
           contentContainerStyle={{ padding: 16, gap: 14 }}

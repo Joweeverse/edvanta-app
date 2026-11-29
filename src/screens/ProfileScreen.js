@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, Linking } from 'react-native';
 import { Button, Heading, colors } from '../components/ui';
+import { Avatar } from '../components/Avatar';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
 
@@ -18,6 +19,7 @@ export default function ProfileScreen({ navigation }) {
 
   return (
     <View style={{ flex: 1, padding: 24, gap: 10, backgroundColor: colors.bg }}>
+      <Avatar user={u} size={88} onPress={() => navigation.navigate('EditProfile')} />
       <Heading>{u.name || 'Pengguna'}</Heading>
       <Text style={{ color: colors.muted }}>{u.email}</Text>
       <Text style={{ color: colors.muted }}>Peran: {isMentor ? 'Mentor' : 'Siswa'}</Text>

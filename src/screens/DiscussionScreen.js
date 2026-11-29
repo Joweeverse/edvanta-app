@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Switch, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import { Loading, ErrorState, EmptyState, Button, colors } from '../components/ui';
+import { Avatar } from '../components/Avatar';
 import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
@@ -57,13 +58,14 @@ export default function DiscussionScreen({ route, navigation }) {
           onRefresh={reload}
           refreshing={loading}
           renderItem={({ item }) => {
-            const author = (item.expand && item.expand.user && item.expand.user.name) || 'Pengguna';
+            const authorUser = (item.expand && item.expand.user) || { id: item.user };
+            const author = authorUser.name || 'Pengguna';
             const mine = item.user === session.user.id;
             return (
-              <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? colors.selectedBg : colors.card, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
-                <Text
-                  onPress={() => navigation.navigate('UserProfile', { userId: item.user })}
-                  style={{ fontWeight: '700', color: colors.accent, fontSize: 12 }}>
+              <View style={{ flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8, alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '92%' }}>
+              <Avatar user={authorUser} size={34} onPress={() => navigation.navigate('UserProfile', { userId: item.user })} />
+              <View style={{ flexShrink: 1, alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? colors.selectedBg : colors.card, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
+                <Text style={{ fontWeight: '700', color: colors.accent, fontSize: 12 }}>
                   {author}{item.is_private ? ' · privat' : ''}
                 </Text>
                 <Text style={{ color: colors.text }}>{item.message}</Text>
@@ -72,6 +74,7 @@ export default function DiscussionScreen({ route, navigation }) {
                     <Text style={{ color: colors.primary, fontSize: 12 }}>Balas privat</Text>
                   </TouchableOpacity>
                 ) : null}
+              </View>
               </View>
             );
           }}

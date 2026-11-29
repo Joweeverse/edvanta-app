@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View, Linking } from 'react-native';
 import { Button, Loading, ErrorState, Heading, colors } from '../components/ui';
+import { Avatar } from '../components/Avatar';
 import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
@@ -21,6 +22,7 @@ export default function UserProfileScreen({ route, navigation }) {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={{ padding: 24, gap: 12 }}>
+      <Avatar user={u} size={96} />
       <Heading>{u.name || 'Pengguna'}</Heading>
       <Text style={{ color: colors.muted }}>{isMentor ? 'Mentor' : 'Siswa'}</Text>
 
