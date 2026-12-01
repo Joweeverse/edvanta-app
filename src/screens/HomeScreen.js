@@ -9,6 +9,7 @@ import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import { getMentors } from '../services/DirectoryService';
 import { topMentors } from '../utils/directory';
+import { Recommended } from '../components/Recommended';
 
 const card = { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 14 };
 const h = { fontFamily: fonts.title, fontSize: 18, fontWeight: '700', color: colors.text };
@@ -38,6 +39,8 @@ export default function HomeScreen({ navigation }) {
         </Text>
         <Button title={isMentor ? 'Kelola kelas saya' : 'Jelajahi kelas'} onPress={() => navigation.navigate(isMentor ? 'Kelas Saya' : 'Kelas')} />
       </View>
+
+      {!isMentor ? <Recommended navigation={navigation} /> : null}
 
       <View style={{ gap: 10 }}>
         <Text style={h}>Cara kerja</Text>

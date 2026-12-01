@@ -75,7 +75,7 @@ export default function MentorDirectoryScreen({ navigation }) {
             <Avatar user={m} size={46} onPress={() => open(m)} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '700', color: colors.text }} numberOfLines={2}>{m.name}</Text>
-              <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>#{m.rank} · {m.points} poin</Text>
+              <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>#{m.rank} · {m.points} poin · {m.course_count || 0} kursus · {m.student_count || 0} siswa</Text>
             </View>
           </View>
           <Text style={{ color: colors.muted }} numberOfLines={2}>{m.bio ? m.bio : 'Mentor belum menambahkan deskripsi diri.'}</Text>

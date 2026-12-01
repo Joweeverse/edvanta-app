@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, Linking } from 'react-native';
 import { Button, Heading, colors } from '../components/ui';
 import { Avatar } from '../components/Avatar';
+import { MentorStats } from '../components/MentorStats';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
 
@@ -23,12 +24,7 @@ export default function ProfileScreen({ navigation }) {
       <Heading>{u.name || 'Pengguna'}</Heading>
       <Text style={{ color: colors.muted }}>{u.email}</Text>
       <Text style={{ color: colors.muted }}>Peran: {isMentor ? 'Mentor' : 'Siswa'}</Text>
-      {isMentor ? (
-        <View style={{ backgroundColor: colors.card, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
-          <Text style={{ fontWeight: '700', color: colors.primary, fontSize: 22 }}>{u.credibility_points || 0}</Text>
-          <Text style={{ color: colors.muted }}>Poin kredibilitas (bertambah tiap siswa baru mendaftar)</Text>
-        </View>
-      ) : null}
+      {isMentor ? <MentorStats user={u} /> : null}
       {u.bio ? <Text style={{ color: colors.text }}>{u.bio}</Text> : null}
       {u.portfolio_url ? (
         <Text style={{ color: colors.accent }} onPress={() => Linking.openURL(u.portfolio_url)}>{u.portfolio_url}</Text>

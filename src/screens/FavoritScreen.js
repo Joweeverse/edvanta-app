@@ -1,6 +1,7 @@
 import React from 'react';
 import { FlatList } from 'react-native';
-import { EmptyState, ClassCard, colors } from '../components/ui';
+import { EmptyState, colors } from '../components/ui';
+import { RichClassCard } from '../components/RichClassCard';
 import { useFavorit } from '../context/FavoritContext';
 
 export default function FavoritScreen({ navigation }) {
@@ -13,7 +14,7 @@ export default function FavoritScreen({ navigation }) {
       data={items}
       keyExtractor={(i) => i.id}
       renderItem={({ item }) => (
-        <ClassCard item={item} favorite onToggleFavorite={() => toggle(item)}
+        <RichClassCard item={item} favorite onToggleFavorite={() => toggle(item)}
           onPress={() => navigation.navigate('ClassDetail', { classItem: item })} />
       )}
     />

@@ -1,22 +1,29 @@
 import React from 'react';
 import { ScrollView, Text, View, Linking } from 'react-native';
-import { Button, Loading, ErrorState, Heading, colors } from '../components/ui';
+import { Button, Loading, ErrorState, Heading, colors, fonts } from '../components/ui';
 import { Avatar } from '../components/Avatar';
+import { MentorStats } from '../components/MentorStats';
+import { RichClassCard } from '../components/RichClassCard';
 import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import * as Api from '../services/ApiService';
+import { getMentorClasses } from '../services/RichService';
 
-// Profil publik pengguna lain: nama, bio singkat, tautan portofolio
-// (dan poin kredibilitas bila pengguna itu mentor). Email tidak ditampilkan.
+// Profil publik pengguna lain: foto, nama, bio, tautan portofolio.
+// Untuk mentor ditambah jumlah kursus, jumlah siswa, poin, dan daftar kursusnya. Email tidak ditampilkan.
 export default function UserProfileScreen({ route, navigation }) {
   const { userId } = route.params;
   const { session } = useAuth();
-  const { loading, error, data, reload } = useAsync(() => Api.getMe(session.token, userId), [userId]);
+  const { loading, error, data, reload } = useAsync(async () => {
+    const user = await Api.getMe(session.token, userId);
+    const classes = user.role === 'mentor' ? await getMentorClasses(session.token, userId).catch(() => []) : [];
+    return { user, classes };
+  }, [userId]);
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
 
-  const u = data;
+  const { user: u, classes } = data;
   const isMentor = u.role === 'mentor';
   const isMe = u.id === session.user.id;
 
@@ -26,12 +33,7 @@ export default function UserProfileScreen({ route, navigation }) {
       <Heading>{u.name || 'Pengguna'}</Heading>
       <Text style={{ color: colors.muted }}>{isMentor ? 'Mentor' : 'Siswa'}</Text>
 
-      {isMentor ? (
-        <View style={{ backgroundColor: colors.card, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.border }}>
-          <Text style={{ fontWeight: '700', color: colors.primary, fontSize: 22 }}>{u.credibility_points || 0}</Text>
-          <Text style={{ color: colors.muted }}>Poin kredibilitas</Text>
-        </View>
-      ) : null}
+      {isMentor ? <MentorStats user={u} /> : null}
 
       <Text style={{ color: colors.text }}>{u.bio ? u.bio : 'Belum ada bio.'}</Text>
 
@@ -44,6 +46,17 @@ export default function UserProfileScreen({ route, navigation }) {
       )}
 
       {isMe ? <Button title="Edit profil saya" secondary onPress={() => navigation.navigate('EditProfile')} /> : null}
+
+      {isMentor ? (
+        <View style={{ gap: 12, marginTop: 8 }}>
+          <Text style={{ fontFamily: fonts.title, fontSize: 18, fontWeight: '700', color: colors.text }}>Kursus oleh {u.name}</Text>
+          {classes.length === 0 ? <Text style={{ color: colors.muted }}>Belum ada kursus.</Text> : null}
+          {classes.map((c) => (
+            <RichClassCard key={c.id} item={{ ...c, participant_count: undefined, completed_count: undefined }}
+              onPress={() => navigation.navigate('ClassDetail', { classItem: c })} />
+          ))}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }

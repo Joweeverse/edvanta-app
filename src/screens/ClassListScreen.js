@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, TextInput, View, RefreshControl, ScrollView, TouchableOpacity, Text } from 'react-native';
-import { Loading, ErrorState, EmptyState, ClassCard, colors } from '../components/ui';
+import { Loading, ErrorState, EmptyState, colors } from '../components/ui';
+import { RichClassCard } from '../components/RichClassCard';
 import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import { useFavorit } from '../context/FavoritContext';
-import * as Api from '../services/ApiService';
+import { getClassesRich } from '../services/RichService';
 import { categoriesOf, filterClasses } from '../utils/directory';
 
 function Chip({ label, active, onPress }) {
@@ -22,7 +23,7 @@ export default function ClassListScreen({ navigation }) {
   const { isFavorit, toggle } = useFavorit();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(null); // null = Semua
-  const { loading, error, data, reload } = useAsync(() => Api.getClasses(session.token), [session.token]);
+  const { loading, error, data, reload } = useAsync(() => getClassesRich(session.token), [session.token]);
 
   const categories = useMemo(() => categoriesOf(data), [data]);
   const filtered = useMemo(() => filterClasses(data, { query, category }), [data, query, category]);
@@ -56,7 +57,7 @@ export default function ClassListScreen({ navigation }) {
           keyExtractor={(i) => i.id}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} />}
           renderItem={({ item }) => (
-            <ClassCard
+            <RichClassCard
               item={item}
               favorite={isFavorit(item.id)}
               onToggleFavorite={() => toggle(item)}
