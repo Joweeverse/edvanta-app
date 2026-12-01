@@ -6,13 +6,20 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "id.stei.edvanta"
+      "package": "id.stei.edvanta",
+      "versionCode": 1
     },
     "plugins": [
       "expo-secure-store",
       "expo-status-bar",
       "expo-font",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3f56259e-d260-48b7-bfe1-4e26df8345db"
+      }
+    },
+    "owner": "joweeverse"
   }
 }
