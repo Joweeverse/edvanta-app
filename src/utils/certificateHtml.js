@@ -13,22 +13,22 @@ export function buildCertificateHtml(cert, templateDataUri) {
   const custom = !!templateDataUri;
   const background = custom
     ? `background:url('${templateDataUri}') center/100% 100% no-repeat;`
-    : 'background:#FAF3E6;';
-  const frame = custom ? '' : 'border:6px double #A4532B;';
+    : 'background:#F3F7FF;';
+  const frame = custom ? '' : 'border:6px double #2563EB;';
   return `<!doctype html><html><head><meta charset="utf-8"/>
   <meta name="viewport" content="width=${CERT_WIDTH}"/>
   <style>
   @page{size:${CERT_WIDTH}pt ${CERT_HEIGHT}pt;margin:0}
   html,body{margin:0;padding:0}
   .page{position:relative;width:${CERT_WIDTH}px;height:${CERT_HEIGHT}px;box-sizing:border-box;${background}${frame}
-    font-family:Georgia,serif;color:#3B2A20;text-align:center;overflow:hidden}
+    font-family:Georgia,serif;color:#0F1B33;text-align:center;overflow:hidden}
   .abs{position:absolute;left:0;right:0}
-  .title{top:${custom ? 8 : 12}%;font-size:38px;color:#A4532B;${custom ? 'display:none;' : ''}}
+  .title{top:${custom ? 8 : 12}%;font-size:38px;color:#2563EB;${custom ? 'display:none;' : ''}}
   .given{top:30%;font-size:15px;${custom ? 'display:none;' : ''}}
-  .name{top:42%;font-size:40px;color:#2E3A6B}
+  .name{top:42%;font-size:40px;color:#0B2A6F}
   .cls{top:58%;font-size:24px}
-  .mentor{top:68%;font-size:14px;color:#8A7664}
-  .meta{bottom:6%;font-size:12px;color:#8A7664}
+  .mentor{top:68%;font-size:14px;color:#5C6B85}
+  .meta{bottom:6%;font-size:12px;color:#5C6B85}
   </style></head><body><div class="page">
   <div class="abs title">Sertifikat Kelulusan</div>
   <div class="abs given">Diberikan kepada</div>

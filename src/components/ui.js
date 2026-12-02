@@ -78,7 +78,7 @@ const s = StyleSheet.create({
   label: { color: colors.text, fontWeight: '600', marginBottom: 6 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 12, backgroundColor: colors.card, color: colors.text },
   fieldErr: { color: colors.error, marginTop: 4, fontSize: 12 },
-  barBg: { height: 8, backgroundColor: '#EADFCB', borderRadius: 4, overflow: 'hidden' },
+  barBg: { height: 8, backgroundColor: '#DCE5F5', borderRadius: 4, overflow: 'hidden' },
   barFill: { height: 8, backgroundColor: colors.accent },
 });
 

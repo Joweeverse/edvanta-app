@@ -44,7 +44,7 @@ function CourseCard({ enrollment, cls, onOpen, onCertificate, busy }) {
           </Text>
           {lp ? <Text style={{ color: colors.muted, fontSize: 12 }}>{lp.done}/{lp.total} materi</Text> : null}
         </View>
-        <View style={{ height: 8, backgroundColor: '#EADFCB', borderRadius: 4, overflow: 'hidden' }}>
+        <View style={{ height: 8, backgroundColor: '#DCE5F5', borderRadius: 4, overflow: 'hidden' }}>
           <View style={{ height: 8, width: `${progress}%`, backgroundColor: barColor }} />
         </View>
       </View>

@@ -30,7 +30,7 @@ function Podium({ mentors, onOpen }) {
               backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14 }}>
               <Avatar user={m} size={first ? 64 : 52} ring={MEDAL[m.rank]} onPress={() => onOpen(m)} />
               <View style={{ backgroundColor: MEDAL[m.rank], borderRadius: 10, paddingHorizontal: 8, paddingVertical: 1 }}>
-                <Text style={{ fontWeight: '800', fontSize: 11, color: '#3B2A20' }}>#{m.rank}</Text>
+                <Text style={{ fontWeight: '800', fontSize: 11, color: '#0F1B33' }}>#{m.rank}</Text>
               </View>
               <Text style={{ color: '#fff', fontWeight: '700', textAlign: 'center', fontSize: 12 }} numberOfLines={2}>{m.name}</Text>
               <Text style={{ color: '#F7D98B', fontWeight: '700', fontSize: 12 }}>{m.points} poin</Text>
