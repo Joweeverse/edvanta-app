@@ -9,7 +9,15 @@ export function AuthProvider({ children }) {
   const [booting, setBooting] = useState(true);
 
   useEffect(() => {
-    Api.loadSession().then(setSession).finally(() => setBooting(false));
+    void (async () => {
+      try {
+        setSession(await Api.loadSession());
+      } catch {
+        setSession(null);
+      } finally {
+        setBooting(false);
+      }
+    })();
   }, []);
 
   const signIn = useCallback(async (email, password) => {

@@ -14,7 +14,7 @@ export default function ProfileScreen({ navigation }) {
   // Muat ulang data akun (poin kredibilitas dapat berubah di server).
   useEffect(() => {
     const refresh = () => Api.getMe(session.token, u.id).then(updateUser).catch(() => {});
-    refresh();
+    void refresh();
     return navigation.addListener('focus', refresh);
   }, [navigation, session.token, u.id, updateUser]);
 
