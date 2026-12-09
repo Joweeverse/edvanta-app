@@ -1,11 +1,18 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
 import { mapLearningPath, mapCities, mapPhrasebook } from '../utils/partnerMap';
 
-// Layanan kelompok lain dipanggil LEWAT gateway Edvanta (/api/partner/...).
-// Gateway yang menyisipkan X-API-Key mitra, jadi kunci tidak pernah ada di aplikasi.
-const HISTORY = `${API_URL}/partner/history`;
-const LINGO = `${API_URL}/partner/lingo`;
+// Layanan kelompok lain dipanggil lewat LAYANAN INTEGRASI Edvanta (di luar STB, Vercel).
+// Kunci mitra tersimpan di layanan itu, bukan di aplikasi.
+// Urutan ketahanan: (1) layanan integrasi, (2) jalur cadangan lewat gateway STB (/api/partner/...),
+// (3) data tersimpan di ponsel dari panggilan berhasil terakhir.
+const INTEGRASI = (process.env.EXPO_PUBLIC_INTEGRASI_URL || 'https://edvanta-integrasi.vercel.app') + '/api/integrasi';
+const GATEWAY = `${API_URL}/partner`;
 const TIMEOUT_MS = 12000;
+const CACHE_PREFIX = 'partner_cache:';
+
+// 'network' bila data baru dari server, 'cache' bila memakai salinan di ponsel. Dipakai layar untuk menampilkan catatan.
+export let lastSource = 'network';
 
 export class PartnerError extends Error {
   constructor(message, status) {
@@ -24,14 +31,11 @@ function messageFrom(data, status) {
   return `Permintaan gagal (${status})`;
 }
 
-async function get(url, token) {
+async function getOnce(url, token) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: controller.signal,
-    });
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = null; }
@@ -46,15 +50,37 @@ async function get(url, token) {
   }
 }
 
+// partnerPath contoh: 'history/learning-path'. 404 dari mitra tidak dicoba lewat jalur lain dan tidak memakai cache.
+async function get(partnerPath, token) {
+  const cacheKey = CACHE_PREFIX + partnerPath;
+  let lastErr = null;
+  for (const base of [INTEGRASI, GATEWAY]) {
+    try {
+      const data = await getOnce(`${base}/${partnerPath}`, token);
+      lastSource = 'network';
+      AsyncStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), data })).catch(() => {});
+      return data;
+    } catch (e) {
+      if (e instanceof PartnerError && e.status === 404) throw e;
+      lastErr = e;
+    }
+  }
+  try {
+    const raw = await AsyncStorage.getItem(cacheKey);
+    if (raw) { lastSource = 'cache'; return JSON.parse(raw).data; }
+  } catch { /* abaikan */ }
+  throw lastErr || new PartnerError('Tidak dapat terhubung ke server', 0);
+}
+
 // TheHistoryOfIndonesia: era dan bab berurutan beserta video.
 export async function getHistoryPath(token) {
-  return mapLearningPath(await get(`${HISTORY}/learning-path`, token));
+  return mapLearningPath(await get('history/learning-path', token));
 }
 
 // LingoGo: cari kota. LingoGo membalas 404 bila tidak ada yang cocok, kita ubah jadi daftar kosong.
 export async function searchCities(token, q) {
   try {
-    const d = await get(`${LINGO}/cities?q=${encodeURIComponent(q.trim())}&ui=id&limit=15`, token);
+    const d = await get(`lingo/cities?q=${encodeURIComponent(q.trim())}&ui=id&limit=15`, token);
     return mapCities(d);
   } catch (e) {
     if (e instanceof PartnerError && e.status === 404) return [];
@@ -65,5 +91,5 @@ export async function searchCities(token, q) {
 // LingoGo: frasa per kategori untuk satu kota (lang opsional, kosong = bahasa utama kota).
 export async function getPhrasebook(token, code, lang) {
   const qs = `ui=id&pron=id${lang ? `&lang=${encodeURIComponent(lang)}` : ''}`;
-  return mapPhrasebook(await get(`${LINGO}/cities/${encodeURIComponent(code)}/phrasebook?${qs}`, token));
+  return mapPhrasebook(await get(`lingo/cities/${encodeURIComponent(code)}/phrasebook?${qs}`, token));
 }

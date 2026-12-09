@@ -5,7 +5,8 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://edvanta.stei.site/api"
+        "EXPO_PUBLIC_API_URL": "https://edvanta.stei.site/api",
+        "EXPO_PUBLIC_INTEGRASI_URL": "https://edvanta-integrasi.vercel.app"
       }
     }
   }
