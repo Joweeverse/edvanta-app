@@ -1,9 +1,11 @@
 import { mapLearningPath, mapCities, mapPhrasebook } from '../src/utils/partnerMap';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Partner from '../src/services/PartnerService';
 
 const ok = (body) => Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
 const fail = (status, body) => Promise.resolve({ ok: false, status, text: () => Promise.resolve(body ? JSON.stringify(body) : '') });
-beforeEach(() => { global.fetch = jest.fn(); });
+// Tiap tes mulai dari ponsel tanpa salinan data, agar cache dari tes lain tidak ikut terpakai.
+beforeEach(async () => { global.fetch = jest.fn(); await AsyncStorage.clear(); });
 
 // Contoh respons disusun dari dokumentasi masing-masing kelompok.
 const PATH = { totalEras: 1, totalChapters: 1, data: [{ id: 1, title: 'Kerajaan Hindu-Buddha',
@@ -35,11 +37,11 @@ test('mapPhrasebook memetakan kategori dan frasa', () => {
   expect(r.categories[0].phrases[0]).toEqual({ key: 'greet_hello', text: 'Halo', pronunciation: 'ha-lo', meaning: 'Halo' });
 });
 
-test('getHistoryPath memakai jalur gateway dan header Bearer', async () => {
+test('getHistoryPath memakai layanan integrasi dan header Bearer', async () => {
   fetch.mockReturnValueOnce(ok(PATH));
   await Partner.getHistoryPath('TOK');
   const [url, opts] = fetch.mock.calls[0];
-  expect(url).toMatch(/\/partner\/history\/learning-path$/);
+  expect(url).toMatch(/\/api\/integrasi\/history\/learning-path$/);
   expect(opts.headers.Authorization).toBe('Bearer TOK');
   expect(opts.headers['X-API-Key']).toBeUndefined();
 });
@@ -52,15 +54,33 @@ test('searchCities mengubah 404 menjadi daftar kosong', async () => {
 test('getPhrasebook menyertakan lang bila dipilih', async () => {
   fetch.mockReturnValueOnce(ok(BOOK));
   await Partner.getPhrasebook('T', '3578', 'mad_ID');
-  expect(fetch.mock.calls[0][0]).toMatch(/\/partner\/lingo\/cities\/3578\/phrasebook\?ui=id&pron=id&lang=mad_ID$/);
+  expect(fetch.mock.calls[0][0]).toMatch(/\/api\/integrasi\/lingo\/cities\/3578\/phrasebook\?ui=id&pron=id&lang=mad_ID$/);
 });
 
-test('mitra mati (5xx) menjadi pesan yang ramah', async () => {
-  fetch.mockReturnValueOnce(fail(530));
+test('mitra mati (5xx) di kedua jalur menjadi pesan yang ramah', async () => {
+  fetch.mockImplementation(() => fail(530));
   await expect(Partner.getHistoryPath('T')).rejects.toMatchObject({ status: 530, message: expect.stringMatching(/tidak aktif/) });
 });
 
 test('jaringan putus menjadi pesan yang ramah', async () => {
-  fetch.mockRejectedValueOnce(new Error('network'));
+  fetch.mockImplementation(() => Promise.reject(new Error('network')));
   await expect(Partner.getHistoryPath('T')).rejects.toThrow('Tidak dapat terhubung ke server');
+});
+
+test('layanan integrasi mati -> memakai jalur cadangan gateway STB', async () => {
+  fetch.mockReturnValueOnce(fail(502)).mockReturnValueOnce(ok(PATH));
+  const r = await Partner.getHistoryPath('T');
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[1][0]).toMatch(/\/partner\/history\/learning-path$/);
+  expect(r.totalChapters).toBe(1);
+  expect(Partner.lastSource).toBe('network');
+});
+
+test('kedua jalur mati -> memakai salinan data terakhir di ponsel', async () => {
+  fetch.mockReturnValueOnce(ok(PATH));
+  await Partner.getHistoryPath('T');
+  fetch.mockImplementation(() => fail(530));
+  const r = await Partner.getHistoryPath('T');
+  expect(r.eras[0].chapters[0].title).toBe('Kutai');
+  expect(Partner.lastSource).toBe('cache');
 });
