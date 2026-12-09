@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, View, TouchableOpacity } from 'react-native';
-import { colors, fonts, Loading, ErrorState } from '../components/ui';
+import { colors, fonts, Loading, ErrorState, Button } from '../components/ui';
 import { useAsync } from '../components/useAsync';
 import { useAuth } from '../context/AuthContext';
 import * as Partner from '../services/PartnerService';
 
-export default function PhrasebookScreen({ route }) {
+export default function PhrasebookScreen({ route, navigation }) {
   const { code } = route.params;
   const { session } = useAuth();
   const [lang, setLang] = useState('');
@@ -28,6 +28,14 @@ export default function PhrasebookScreen({ route }) {
         {data.language.approximate ? (
           <Text style={{ color: colors.muted, fontSize: 12 }}>Data asli belum ada, frasa memakai bahasa terdekat.</Text>
         ) : null}
+      </View>
+
+      <View style={{ backgroundColor: colors.selectedBg, borderRadius: 12, padding: 12, gap: 8 }}>
+        <Text style={{ color: colors.text }}>
+          Latih frasa ini lewat kuis, lihat kelas mentor dan sejarah yang terkait dengan {data.city.name}.
+        </Text>
+        <Button title="Buka Kelas Bahasa Wisata"
+          onPress={() => navigation.navigate('KelasWisata', { code, lang: lang || data.language.code })} />
       </View>
 
       {data.languages.length > 1 ? (

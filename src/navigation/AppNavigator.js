@@ -28,6 +28,7 @@ import EditProfileScreen from '../screens/EditProfileScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import MentorDirectoryScreen from '../screens/MentorDirectoryScreen';
 import PhrasebookScreen from '../screens/PhrasebookScreen';
+import KelasWisataScreen from '../screens/KelasWisataScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -104,6 +105,7 @@ export default function AppNavigator() {
             <Stack.Screen name="Favorit" component={FavoritScreen} options={{ title: 'Favorit' }} />
             <Stack.Screen name="MentorDirectory" component={MentorDirectoryScreen} options={{ title: 'Direktori Mentor' }} />
             <Stack.Screen name="Phrasebook" component={PhrasebookScreen} options={({ route }) => ({ title: route.params.name })} />
+            <Stack.Screen name="KelasWisata" component={KelasWisataScreen} options={{ title: 'Kelas Bahasa Wisata' }} />
           </>
         ) : (
           <>

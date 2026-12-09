@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
-import { API_URL, EXTERNAL_APIS } from '../config';
+import { API_URL } from '../config';
 
 const TOKEN_KEY = 'edvanta_token';
 const USER_KEY = 'edvanta_user';
@@ -242,21 +242,4 @@ export async function updateProfile(token, userId, { name, bio, portfolio_url })
     headers: authHeader(token),
     body: { name: name.trim(), bio: (bio || '').trim(), portfolio_url: (portfolio_url || '').trim() },
   });
-}
-
-// ---------- API kelompok lain ----------
-export async function getExternal(api) {
-  const headers = api.apiKey ? { 'X-API-Key': api.apiKey } : {};
-  const d = await request(`${api.baseUrl}${api.path}`, { headers });
-  const list = Array.isArray(d) ? d : d.items || d.data || [];
-  return list.map(api.map);
-}
-
-export async function getAllExternal() {
-  const results = await Promise.allSettled(EXTERNAL_APIS.map((a) => getExternal(a)));
-  return EXTERNAL_APIS.map((a, i) => ({
-    api: a,
-    items: results[i].status === 'fulfilled' ? results[i].value : [],
-    error: results[i].status === 'rejected' ? results[i].reason.message : null,
-  }));
 }

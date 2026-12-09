@@ -66,3 +66,30 @@ export function mapPhrasebook(json) {
     })),
   };
 }
+
+// Layanan integrasi Edvanta: GET /api/integrasi/kelas-wisata/{kode}
+export function mapKelasWisata(json) {
+  const j = json || {};
+  const kuis = j.kuis || {};
+  return {
+    city: { code: str(j.kota && j.kota.code), name: str(j.kota && j.kota.name), province: str(j.kota && j.kota.province) },
+    language: { code: str(j.bahasa && j.bahasa.code), name: str(j.bahasa && j.bahasa.name) },
+    phraseCount: Number(j.jumlahFrasa) || 0,
+    lesson: { title: str(j.materi && j.materi.title), content: str(j.materi && j.materi.content) },
+    quiz: {
+      title: str(kuis.title) || 'Kuis frasa',
+      passing_score: Number(kuis.passing_score) || 60,
+      questions: (Array.isArray(kuis.questions) ? kuis.questions : [])
+        .filter((q) => q && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answer))
+        .map((q) => ({ question: str(q.question), options: q.options.map(str), answer: q.answer })),
+    },
+    classes: (Array.isArray(j.kelasTerkait) ? j.kelasTerkait : []).map((c) => ({
+      id: str(c.id), title: str(c.title), category: str(c.category), mentor: str(c.mentor),
+    })),
+    history: (Array.isArray(j.sejarahTerkait) ? j.sejarahTerkait : []).map((h) => ({
+      era: str(h.era), step: h.step, title: str(h.title), videoUrl: h.videoUrl ? str(h.videoUrl) : null,
+    })),
+    sources: j.sumber || {},
+  };
+}
+

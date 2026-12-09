@@ -84,3 +84,8 @@ test('kedua jalur mati -> memakai salinan data terakhir di ponsel', async () => 
   expect(r.eras[0].chapters[0].title).toBe('Kutai');
   expect(Partner.lastSource).toBe('cache');
 });
+
+test('server Edvanta mati (503 EDVANTA_DOWN) diberi pesan yang tepat', async () => {
+  fetch.mockImplementation(() => fail(503, { code: 'EDVANTA_DOWN', error: 'x' }));
+  await expect(Partner.getHistoryPath('T')).rejects.toThrow('Server Edvanta sedang tidak dapat dihubungi');
+});

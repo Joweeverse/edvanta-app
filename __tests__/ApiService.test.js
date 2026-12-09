@@ -31,12 +31,12 @@ test('jaringan putus menjadi pesan yang ramah', async () => {
   await expect(Api.getClasses('T')).rejects.toThrow('Tidak dapat terhubung ke server');
 });
 
-test('getExternal mengirim X-API-Key dan memetakan hasil', async () => {
-  fetch.mockReturnValueOnce(ok({ items: [{ id: 1, name: 'A', description: 'd' }] }));
-  const api = { baseUrl: 'https://x.test/api', path: '/p', apiKey: 'K', map: (r) => ({ id: String(r.id), title: r.name, subtitle: r.description }) };
-  const r = await Api.getExternal(api);
-  expect(r).toEqual([{ id: '1', title: 'A', subtitle: 'd' }]);
-  expect(fetch.mock.calls[0][1].headers['X-API-Key']).toBe('K');
+test('aplikasi hanya mengirim Bearer token, tidak pernah X-API-Key', async () => {
+  fetch.mockReturnValueOnce(ok({ items: [] }));
+  await Api.getClasses('TOK');
+  const h = fetch.mock.calls[0][1].headers;
+  expect(h.Authorization).toBe('Bearer TOK');
+  expect(h['X-API-Key']).toBeUndefined();
 });
 
 test('submitQuiz memanggil endpoint submit', async () => {

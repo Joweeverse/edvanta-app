@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../config';
-import { mapLearningPath, mapCities, mapPhrasebook } from '../utils/partnerMap';
+import { mapLearningPath, mapCities, mapPhrasebook, mapKelasWisata } from '../utils/partnerMap';
 
 // Layanan kelompok lain dipanggil lewat LAYANAN INTEGRASI Edvanta (di luar STB, Vercel).
 // Kunci mitra tersimpan di layanan itu, bukan di aplikasi.
@@ -23,6 +23,7 @@ export class PartnerError extends Error {
 
 function messageFrom(data, status) {
   if (status === 404) return 'Data tidak ditemukan';
+  if (data && data.code === 'EDVANTA_DOWN') return 'Server Edvanta sedang tidak dapat dihubungi, coba lagi nanti';
   if (status >= 500) return 'Layanan kelompok lain sedang tidak aktif, coba lagi nanti';
   if (status === 429) return 'Terlalu banyak permintaan, coba lagi sebentar';
   const e = data && (data.error || data.detail || data.message);
@@ -51,10 +52,11 @@ async function getOnce(url, token) {
 }
 
 // partnerPath contoh: 'history/learning-path'. 404 dari mitra tidak dicoba lewat jalur lain dan tidak memakai cache.
-async function get(partnerPath, token) {
+// bases: jalur yang dicoba berurutan. Layanan gabungan hanya ada di layanan integrasi, jadi tanpa jalur gateway.
+async function get(partnerPath, token, bases = [INTEGRASI, GATEWAY]) {
   const cacheKey = CACHE_PREFIX + partnerPath;
   let lastErr = null;
-  for (const base of [INTEGRASI, GATEWAY]) {
+  for (const base of bases) {
     try {
       const data = await getOnce(`${base}/${partnerPath}`, token);
       lastSource = 'network';
@@ -92,4 +94,11 @@ export async function searchCities(token, q) {
 export async function getPhrasebook(token, code, lang) {
   const qs = `ui=id&pron=id${lang ? `&lang=${encodeURIComponent(lang)}` : ''}`;
   return mapPhrasebook(await get(`lingo/cities/${encodeURIComponent(code)}/phrasebook?${qs}`, token));
+}
+
+// Layanan gabungan Kelas Bahasa Wisata: frasa LingoGo + kelas Edvanta + sejarah Kiwi untuk satu kota,
+// lengkap dengan materi dan kuis yang dibuat layanan integrasi.
+export async function getKelasWisata(token, code, lang, soal = 5) {
+  const qs = `soal=${soal}${lang ? `&lang=${encodeURIComponent(lang)}` : ''}`;
+  return mapKelasWisata(await get(`kelas-wisata/${encodeURIComponent(code)}?${qs}`, token, [INTEGRASI]));
 }
