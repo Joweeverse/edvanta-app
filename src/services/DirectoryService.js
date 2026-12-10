@@ -1,4 +1,5 @@
 import { API_URL } from '../config';
+import { errorMessage } from '../utils/errors';
 
 const TIMEOUT_MS = 15000;
 
@@ -17,8 +18,7 @@ export async function getMentors(token) {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!res.ok) {
-      const msg = (data && (data.error || data.message)) || `Permintaan gagal (${res.status})`;
-      throw new Error(typeof msg === 'string' ? msg : 'Gagal memuat mentor');
+      throw new Error(errorMessage(data, res.status));
     }
     return (data && data.items) || [];
   } catch (e) {

@@ -49,8 +49,8 @@ export default function UserProfileScreen({ route, navigation }) {
 
       {isMentor ? (
         <View style={{ gap: 12, marginTop: 8 }}>
-          <Text style={{ fontFamily: fonts.title, fontSize: 18, fontWeight: '700', color: colors.text }}>Kursus oleh {u.name}</Text>
-          {classes.length === 0 ? <Text style={{ color: colors.muted }}>Belum ada kursus.</Text> : null}
+          <Text style={{ fontFamily: fonts.title, fontSize: 18, fontWeight: '700', color: colors.text }}>Kelas oleh {u.name}</Text>
+          {classes.length === 0 ? <Text style={{ color: colors.muted }}>Belum ada kelas.</Text> : null}
           {classes.map((c) => (
             <RichClassCard key={c.id} item={{ ...c, participant_count: undefined, completed_count: undefined }}
               onPress={() => navigation.navigate('ClassDetail', { classItem: c })} />

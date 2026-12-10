@@ -12,7 +12,10 @@ const TIMEOUT_MS = 12000;
 const CACHE_PREFIX = 'partner_cache:';
 
 // 'network' bila data baru dari server, 'cache' bila memakai salinan di ponsel. Dipakai layar untuk menampilkan catatan.
-export let lastSource = 'network';
+let lastSource = 'network';
+export function getLastSource() {
+  return lastSource;
+}
 
 export class PartnerError extends Error {
   constructor(message, status) {

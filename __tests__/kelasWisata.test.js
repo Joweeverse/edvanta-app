@@ -46,7 +46,7 @@ test('layanan integrasi mati -> memakai paket tersimpan, tanpa mencoba gateway',
   const p = await Partner.getKelasWisata('T', '3578');
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(p.city.name).toBe('Surabaya');
-  expect(Partner.lastSource).toBe('cache');
+  expect(Partner.getLastSource()).toBe('cache');
 });
 
 test('scorePractice menghitung nilai dan kelulusan (batas 60)', () => {

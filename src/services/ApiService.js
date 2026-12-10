@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { API_URL } from '../config';
+import { errorMessage } from '../utils/errors';
 
 const TOKEN_KEY = 'edvanta_token';
 const USER_KEY = 'edvanta_user';
@@ -27,8 +28,7 @@ async function request(url, { method = 'GET', body, headers = {} } = {}) {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!res.ok) {
-      const msg = (data && (data.error || data.message)) || `Permintaan gagal (${res.status})`;
-      throw new ApiError(msg, res.status);
+      throw new ApiError(errorMessage(data, res.status), res.status);
     }
     return data;
   } catch (e) {

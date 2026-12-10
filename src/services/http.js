@@ -1,3 +1,5 @@
+import { errorMessage } from '../utils/errors';
+
 const TIMEOUT_MS = 15000;
 
 // GET JSON dengan Bearer token. Pesan error sudah dalam bahasa Indonesia.
@@ -10,8 +12,7 @@ export async function getJson(url, token) {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!res.ok) {
-      const msg = data && (data.error || data.message);
-      throw new Error(typeof msg === 'string' ? msg : `Permintaan gagal (${res.status})`);
+      throw new Error(errorMessage(data, res.status));
     }
     return data;
   } catch (e) {

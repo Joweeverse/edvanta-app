@@ -15,7 +15,7 @@ export function StatTile({ label, value, color }) {
 export function MentorStats({ user }) {
   return (
     <View style={{ flexDirection: 'row', gap: 8 }}>
-      <StatTile label="Kursus" value={user.course_count || 0} color={colors.accent} />
+      <StatTile label="Kelas" value={user.course_count || 0} color={colors.accent} />
       <StatTile label="Siswa" value={user.student_count || 0} color={colors.ok} />
       <StatTile label="Poin" value={user.credibility_points || 0} />
     </View>

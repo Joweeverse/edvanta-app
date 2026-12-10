@@ -49,7 +49,7 @@ export default function KelasWisataScreen({ route, navigation }) {
         <Text style={{ color: colors.muted }}>
           {data.city.province} · Bahasa {data.language.name} · {data.phraseCount} frasa
         </Text>
-        {Partner.lastSource === 'cache' ? (
+        {Partner.getLastSource() === 'cache' ? (
           <Text style={{ color: colors.muted, fontSize: 12 }}>Menampilkan data tersimpan terakhir (layanan sedang tidak terjangkau).</Text>
         ) : null}
       </View>

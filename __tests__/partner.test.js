@@ -73,7 +73,7 @@ test('layanan integrasi mati -> memakai jalur cadangan gateway STB', async () =>
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(fetch.mock.calls[1][0]).toMatch(/\/partner\/history\/learning-path$/);
   expect(r.totalChapters).toBe(1);
-  expect(Partner.lastSource).toBe('network');
+  expect(Partner.getLastSource()).toBe('network');
 });
 
 test('kedua jalur mati -> memakai salinan data terakhir di ponsel', async () => {
@@ -82,7 +82,7 @@ test('kedua jalur mati -> memakai salinan data terakhir di ponsel', async () => 
   fetch.mockImplementation(() => fail(530));
   const r = await Partner.getHistoryPath('T');
   expect(r.eras[0].chapters[0].title).toBe('Kutai');
-  expect(Partner.lastSource).toBe('cache');
+  expect(Partner.getLastSource()).toBe('cache');
 });
 
 test('server Edvanta mati (503 EDVANTA_DOWN) diberi pesan yang tepat', async () => {

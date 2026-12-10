@@ -91,7 +91,7 @@ export default function MyClassesScreen({ navigation }) {
         <Text style={{ color: '#D5DBF3' }}>Lanjutkan progres belajar Anda hari ini.</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <StatTile label="Kursus aktif" value={summary.active} color={colors.accent} />
+        <StatTile label="Kelas aktif" value={summary.active} color={colors.accent} />
         <StatTile label="Selesai" value={summary.done} color={colors.ok} />
         <StatTile label="Rata-rata" value={`${summary.average}%`} />
       </View>
