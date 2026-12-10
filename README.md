@@ -23,12 +23,25 @@ Pasang berkas `.apk` di ponsel Android (izinkan instalasi dari sumber tidak dike
 
 ## Akun demo
 
-| Peran | Email | Kata sandi |
-| --- | --- | --- |
-| Siswa | `[ISI]` | `[ISI]` |
-| Mentor | `[ISI]` | `[ISI]` |
+Akun berikut sudah terdaftar di layanan inti Edvanta dan dapat dipakai selama server (STB) menyala.
+Kata sandi ini khusus untuk demo dan tidak dipakai di layanan lain.
 
-Akun mentor sudah memiliki kelas berisi materi dan kuis; akun siswa sudah terdaftar di salah satu kelas.
+| Peran | Email | Kata sandi | Isi akun |
+| --- | --- | --- | --- |
+| Mentor | `mentor.uji@example.com` | `12345678` | Kelas "Uji Laporan" berisi 3 materi dan kuis, termasuk materi hasil impor Kelas Bahasa Wisata Surabaya |
+| Siswa (sudah berprogres) | `siswa4@example.com` | `12345678` | Terdaftar di kelas "Uji Laporan", sudah menyelesaikan materi dan memiliki sertifikat |
+| Siswa (baru) | `siswa.demo@example.com` | `12345678` | Belum mendaftar kelas, untuk mencoba alur dari awal |
+
+Alur yang disarankan:
+
+1. Masuk sebagai **siswa baru**, buka tab Kelas, daftar ke "Uji Laporan", baca materi 1, lalu kerjakan kuisnya.
+2. Masuk sebagai **siswa berprogres** untuk melihat Kelas Saya, progres, dan unduhan sertifikat.
+3. Masuk sebagai **mentor** untuk melihat Kelas Diampu, statistik, poin kredibilitas, dan balasan diskusi privat.
+4. Di tab Jelajah (akun mana saja): cari kota, misalnya "Surabaya" atau "Medan", buka Buku Frasa, lalu tekan
+   **Buka Kelas Bahasa Wisata**. Dengan akun mentor, paket itu dapat diimpor sebagai materi baru di kelas.
+
+Data Kiwi dan LingoGo hanya tampil saat layanan kelompok tersebut aktif. Bila salah satunya mati, aplikasi
+menampilkan pesan dengan tombol Coba lagi atau data salinan terakhir.
 
 ## Menjalankan dari kode
 
