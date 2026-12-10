@@ -28,7 +28,7 @@ const GENERIC = [
   [/^Something went wrong/i, 'Terjadi kesalahan di server, coba lagi nanti'],
   [/^Failed to (create|update) record/i, 'Data tidak dapat disimpan, periksa kembali isian Anda'],
   [/^Failed to delete record/i, 'Data tidak dapat dihapus'],
-  [/^The authorized record is not allowed|not allowed to perform this request|Only superusers/i, 'Anda tidak memiliki akses untuk tindakan ini'],
+  [/(?:^The authorized record is not allowed)|(?:not allowed to perform this request)|(?:Only superusers)/i, 'Anda tidak memiliki akses untuk tindakan ini'],
   [/^Too many requests/i, 'Terlalu banyak permintaan, tunggu sebentar lalu coba lagi'],
 ];
 
